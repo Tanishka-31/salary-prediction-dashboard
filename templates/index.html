@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Salary Prediction Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Salary AI</h2>
+
+        <button class="toggle-btn" onclick="toggleTheme()">🌙 / ☀️</button>
+
+        <form action="/predict" method="post">
+            <label>Age</label>
+            <input type="number" name="age" required>
+
+            <label>Experience (Years)</label>
+            <input type="number" step="0.1" name="experience" required>
+
+            <label>Gender</label>
+            <select name="gender" required>
+                <option>Male</option>
+                <option>Female</option>
+            </select>
+
+            <label>Education</label>
+            <select name="education" required>
+                <option>Bachelor</option>
+                <option>Master</option>
+                <option>PhD</option>
+            </select>
+
+            <label>Job Title</label>
+            <select name="job" required>
+                <option>Software Engineer</option>
+                <option>Data Scientist</option>
+                <option>Manager</option>
+                <option>Accountant</option>
+                <option>Administrative Assistant</option>
+            </select>
+
+            <button type="submit">Predict Salary</button>
+        </form>
+    </div>
+
+    <!-- Main dashboard -->
+    <div class="main">
+
+        <div class="card">
+            <h3>Predicted Salary</h3>
+            {% if result %}
+                <div class="salary">₹ {{ result }}</div>
+            {% else %}
+                <p>Enter details to see prediction</p>
+            {% endif %}
+        </div>
+
+        {% if show_graph %}
+        <div class="card">
+            <h3>Prediction Visualization</h3>
+            <img src="{{ url_for('static', filename='dynamic_prediction.png') }}"
+                 width="100%">
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    if (document.body.classList.contains("dark")) {
+        localStorage.setItem("theme", "dark");
+    } else {
+        localStorage.setItem("theme", "light");
+    }
+}
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+}
+</script>
+
+</body>
+</html>
