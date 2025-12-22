@@ -1,89 +1,119 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Salary Prediction Dashboard</title>
+    <meta charset="UTF-8">
+    <title>Salary Analytics Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
 
-<div class="container">
+<body data-has-result="{{ 1 if result is defined and result else 0 }}">
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <h2>Salary AI</h2>
+<!-- TOP BAR -->
+<div class="topbar">
+    <h2>Salary Analytics Dashboard</h2>
+    <button onclick="toggleTheme()">🌙</button>
+</div>
 
-        <button class="toggle-btn" onclick="toggleTheme()">🌙 / ☀️</button>
+<div class="layout">
 
-        <form action="/predict" method="post">
-            <label>Age</label>
-            <input type="number" name="age" required>
-
-            <label>Experience (Years)</label>
-            <input type="number" step="0.1" name="experience" required>
-
-            <label>Gender</label>
-            <select name="gender" required>
-                <option>Male</option>
-                <option>Female</option>
-            </select>
-
-            <label>Education</label>
-            <select name="education" required>
-                <option>Bachelor</option>
-                <option>Master</option>
-                <option>PhD</option>
-            </select>
-
-            <label>Job Title</label>
-            <select name="job" required>
-                <option>Software Engineer</option>
-                <option>Data Scientist</option>
-                <option>Manager</option>
-                <option>Accountant</option>
-                <option>Administrative Assistant</option>
-            </select>
-
-            <button type="submit">Predict Salary</button>
-        </form>
+    <!-- SIDEBAR -->
+    <div class="nav">
+        <button id="btn-predict" onclick="showTab('predict')">Predict</button>
+        <button id="btn-overview" onclick="showTab('overview')">Overview</button>
+        <button id="btn-analysis" onclick="showTab('analysis')">Analysis</button>
     </div>
 
-    <!-- Main dashboard -->
-    <div class="main">
+    <!-- MAIN CANVAS -->
+    <div class="canvas">
 
-        <div class="card">
-            <h3>Predicted Salary</h3>
-            {% if result %}
-                <div class="salary">₹ {{ result }}</div>
-            {% else %}
-                <p>Enter details to see prediction</p>
+        <!-- PREDICT TAB -->
+        <div id="predict" class="tab">
+            <div class="card">
+                <h3>Run Salary Prediction</h3>
+
+                <form action="/predict" method="post" class="form-grid">
+                    <input type="number" name="age" placeholder="Age" required>
+                    <input type="number" step="0.1" name="experience" placeholder="Experience (Years)" required>
+
+                    <select name="gender">
+                        <option>Male</option>
+                        <option>Female</option>
+                    </select>
+
+                    <select name="education">
+                        <option>Bachelor</option>
+                        <option>Master</option>
+                        <option>PhD</option>
+                    </select>
+
+                    <select name="job">
+                        <option>Software Engineer</option>
+                        <option>Data Scientist</option>
+                        <option>Manager</option>
+                        <option>Accountant</option>
+                        <option>Administrative Assistant</option>
+                    </select>
+
+                    <button type="submit">Run Analysis</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab">
+            <div class="kpi-row">
+                <div class="kpi">
+                    <p>Predicted Salary</p>
+                    <h1>{% if result %}₹ {{ result }}{% else %}--{% endif %}</h1>
+                </div>
+
+                <div class="kpi">
+                    <p>Experience</p>
+                    <h1>{% if result %}{{ request.form.experience }} yrs{% else %}--{% endif %}</h1>
+                </div>
+
+                <div class="kpi">
+                    <p>Job Role</p>
+                    <h1>{% if result %}{{ request.form.job }}{% else %}--{% endif %}</h1>
+                </div>
+            </div>
+
+            {% if show_graph %}
+            <div class="card">
+                <h3>Salary vs Experience Trend</h3>
+                <img src="{{ url_for('static', filename='dynamic_prediction.png') }}">
+            </div>
             {% endif %}
         </div>
 
-        {% if show_graph %}
-        <div class="card">
-            <h3>Prediction Visualization</h3>
-            <img src="{{ url_for('static', filename='dynamic_prediction.png') }}"
-                 width="100%">
+        <!-- ANALYSIS TAB -->
+        <div id="analysis" class="tab">
+            <div class="card">
+                <h3>Analytical Insights</h3>
+                <ul>
+                    <li>Salary increases linearly with experience.</li>
+                    <li>Technical roles dominate higher salary ranges.</li>
+                    <li>Education level positively impacts earnings.</li>
+                    <li>Prediction aligns with historical dataset trends.</li>
+                </ul>
+            </div>
         </div>
-        {% endif %}
 
     </div>
 </div>
 
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+<!-- AUTO TAB LOGIC -->
 <script>
-function toggleTheme() {
-    document.body.classList.toggle("dark");
-
-    if (document.body.classList.contains("dark")) {
-        localStorage.setItem("theme", "dark");
-    } else {
-        localStorage.setItem("theme", "light");
-    }
-}
-
-if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark");
-}
+    window.onload = function () {
+        const hasResult = document.body.dataset.hasResult === "1";
+        if (hasResult) {
+            showTab('overview');
+        } else {
+            showTab('predict');
+        }
+    };
 </script>
 
 </body>

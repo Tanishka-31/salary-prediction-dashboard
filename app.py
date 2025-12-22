@@ -2,6 +2,7 @@ from flask import Flask, render_template, request
 import pickle
 import pandas as pd
 import matplotlib.pyplot as plt
+import os
 
 app = Flask(__name__)
 
@@ -17,7 +18,7 @@ model_columns = pickle.load(open("model_columns.pkl", "rb"))
 def generate_dynamic_plot(user_exp, user_salary):
     df = pd.read_csv("Salary Data.csv")
 
-    plt.figure(figsize=(7,5))
+    plt.figure(figsize=(7, 5))
 
     # Dataset points
     plt.scatter(
@@ -51,6 +52,7 @@ def generate_dynamic_plot(user_exp, user_salary):
     plt.legend()
     plt.tight_layout()
 
+    # Save graph in static folder
     plt.savefig("static/dynamic_prediction.png")
     plt.close()
 
@@ -61,15 +63,21 @@ def generate_dynamic_plot(user_exp, user_salary):
 def home():
     return render_template('index.html')
 
-@app.route('/predict', methods=['POST'])
+@app.route('/predict', methods=['GET', 'POST'])
 def predict():
+
+    # If user opens /predict directly
+    if request.method == 'GET':
+        return "Prediction endpoint is working. Please submit the form."
+
+    # POST request (prediction)
     age = int(request.form['age'])
     experience = float(request.form['experience'])
     gender = request.form['gender']
     education = request.form['education']
     job = request.form['job']
 
-    # Prepare input
+    # Prepare input data
     input_data = dict.fromkeys(model_columns, 0)
     input_data['Age'] = age
     input_data['Years of Experience'] = experience
@@ -88,8 +96,10 @@ def predict():
             input_data[col] = 1
 
     df_input = pd.DataFrame([input_data])
+
     prediction = round(model.predict(df_input)[0], 2)
 
+    # Generate graph
     generate_dynamic_plot(experience, prediction)
 
     return render_template(
@@ -98,6 +108,11 @@ def predict():
         show_graph=True
     )
 
+# ======================
+# Run App (Render Ready)
+# ======================
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=10000)
-
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000))
+    )
